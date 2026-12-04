@@ -1,0 +1,25 @@
+name: Unzip upload
+on:
+  push:
+    paths:
+      - '**.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        run: |
+          z=$(ls -1 *.zip 2>/dev/null | head -n1)
+          [ -n "$z" ] || exit 0
+          unzip -o "$z" -d .
+          rm -f "$z"
+      - name: Commit
+        run: |
+          git config user.name "actions-user"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Add files from zip" || exit 0
+          git push
